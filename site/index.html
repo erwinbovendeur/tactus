@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tactus: MIDI clock that follows the music</title>
+<meta name="description" content="Tactus is a macOS app that listens to live music, finds the beat and sends MIDI clock in time with it.">
+<meta name="theme-color" content="#3fd68f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318222f'/%3E%3Crect x='5' y='9' width='4.5' height='14' rx='1.5' fill='%23fff'/%3E%3Cg fill='%233fd68f'%3E%3Crect x='11' y='9' width='4.5' height='14' rx='1.5'/%3E%3Crect x='17' y='9' width='4.5' height='14' rx='1.5'/%3E%3Crect x='23' y='9' width='4.5' height='14' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--slate:#18222f;--slate2:#26354a;--ink:#edf2f7;--dim:#a3b4c7;--idle:#8b9db3;--seeking:#ffb33d;--synced:#3fd68f;--held:#7dc2f0;--state:var(--synced);--edge:clamp(20px,5vw,72px)}
+[data-sync="0"]{--state:var(--idle)}[data-sync="1"]{--state:var(--seeking)}[data-sync="3"]{--state:var(--held)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--slate);-webkit-text-size-adjust:100%}
+body{font:500 19px/1.55 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink)}
+.hero{background:var(--state);color:var(--slate);transition:background-color .35s;padding:clamp(36px,6vw,88px) var(--edge)}
+.stage{max-width:1320px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:clamp(32px,5vw,80px);align-items:center}
+h1{font-size:clamp(76px,10.5vw,148px);line-height:.95;font-weight:800;letter-spacing:-.03em;margin-left:-.04em}
+.lead{font-size:clamp(22px,2.1vw,28px);line-height:1.35;font-weight:600;max-width:22em;margin-top:24px;text-wrap:pretty}
+.panel{position:relative;width:100%;max-width:640px;aspect-ratio:640/440;border-radius:3.4% / 5%;overflow:hidden;background:var(--slate)}
+.panel iframe{position:absolute;left:0;top:0;width:640px;height:440px;border:0;transform-origin:0 0}
+.note{font-size:16px;margin-top:14px}
+main{padding:0 var(--edge)}
+section{max-width:1320px;margin:clamp(72px,10vw,136px) auto 0}
+h2{font-size:clamp(32px,4vw,52px);line-height:1.1;font-weight:700;letter-spacing:-.025em;max-width:18em;text-wrap:balance}
+.lanes{margin-top:48px;display:grid;gap:32px}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:20px 48px;align-items:center}
+h3{font-size:22px;font-weight:700}
+.lane p,.states dd,.desk p{color:var(--dim)}
+.lane svg{display:block;width:100%;height:76px;overflow:visible}
+.states{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.states div{border-top:10px solid var(--c);padding-top:16px}
+.states dt{font-size:22px;font-weight:700}
+.states dd{margin:6px 0 0}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 80px}
+.desk p+p{margin-top:20px}
+.desk div{max-width:36em}
+.name p{font-size:clamp(24px,2.8vw,36px);line-height:1.4;font-weight:600;max-width:27em;text-wrap:pretty}
+.name p+p{color:var(--dim);margin-top:.7em}
+footer{max-width:1320px;margin:clamp(72px,10vw,136px) auto 0;padding:28px 0 48px;color:var(--dim);font-size:16px}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.states{grid-template-columns:1fr 1fr}.desk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){body{font-size:18px}.lane{grid-template-columns:minmax(0,1fr)}.lanes{gap:40px}}
+@media (prefers-reduced-motion:reduce){.hero{transition:none}}
+</style>
+</head>
+<body data-sync="2">
+<header class="hero">
+  <div class="stage">
+    <div>
+      <h1>Tactus</h1>
+      <p class="lead">A Mac app that listens to live music, finds the beat and sends MIDI clock in time with it.</p>
+    </div>
+    <div>
+      <div class="panel"><iframe src="panel.html" title="The Tactus panel, playing a built-in example"></iframe></div>
+      <p class="note">This is the real panel, playing an example. Tap the tempo three times, or press Hold.</p>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Your lights and synths follow the band, not the other way around</h2>
+    <div class="lanes">
+      <div class="lane"><div><h3>It hears the music</h3><p>From a microphone or a mixing console. Every kick, snare and note stands out as a peak.</p></div>
+        <svg viewBox="0 0 960 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#a3b4c7" d="M0 59L0 59.0L2 59.0L4 7.2L6 9.8L8 12.3L10 14.7L12 16.9L14 19.1L16 21.1L18 23.0L20 24.9L22 26.6L24 28.2L26 29.8L28 31.3L30 32.7L32 34.0L34 35.3L36 36.5L38 37.6L40 38.7L42 39.7L44 40.7L46 41.7L48 42.5L50 43.4L52 44.2L54 44.9L56 45.6L58 46.3L60 47.0L62 47.6L64 48.1L66 48.7L68 49.2L70 49.7L72 50.2L74 50.6L76 51.1L78 51.5L80 51.8L82 52.2L84 52.6L86 52.9L88 53.2L90 53.5L92 53.8L94 54.0L96 54.3L98 54.5L100 54.7L102 55.0L104 55.2L106 55.4L108 55.5L110 55.7L112 55.9L114 56.0L116 56.2L118 56.3L120 56.5L122 56.6L124 42.3L126 44.2L128 45.9L130 47.3L132 48.6L134 49.8L136 50.8L138 51.8L140 52.6L142 53.3L144 53.9L146 54.5L148 55.0L150 55.5L152 55.9L154 56.2L156 56.5L158 56.8L160 57.0L162 57.3L164 57.5L166 57.6L168 57.8L170 57.9L172 58.0L174 58.2L176 58.2L178 58.3L180 58.4L182 58.5L184 58.5L186 58.5L188 58.6L190 58.6L192 58.6L194 58.6L196 58.7L198 58.7L200 58.7L202 58.7L204 58.7L206 58.7L208 58.7L210 58.8L212 58.8L214 58.8L216 58.8L218 58.8L220 58.8L222 58.8L224 58.8L226 58.8L228 58.8L230 58.9L232 58.9L234 58.9L236 58.9L238 58.9L240 58.9L242 58.9L244 16.4L246 19.0L248 21.5L250 23.8L252 26.0L254 28.0L256 30.0L258 31.8L260 33.5L262 35.0L264 36.5L266 37.9L268 39.2L270 40.5L272 41.6L274 42.7L276 43.7L278 44.7L280 45.5L282 46.4L284 47.2L286 47.9L288 48.6L290 49.2L292 49.8L294 50.4L296 50.9L298 51.4L300 51.9L302 52.4L304 52.8L306 53.2L308 53.5L310 53.9L312 54.2L314 54.5L316 54.8L318 55.0L320 55.3L322 55.5L324 55.7L326 55.9L328 56.1L330 56.3L332 56.5L334 56.6L336 56.8L338 56.9L340 57.0L342 57.2L344 57.3L346 57.4L348 57.5L350 57.6L352 57.7L354 57.7L356 57.8L358 42.1L360 44.0L362 45.7L364 47.2L366 48.5L368 49.7L370 50.7L372 51.7L374 52.5L376 53.2L378 53.9L380 54.4L382 54.9L384 55.4L386 55.8L388 56.2L390 56.5L392 56.8L394 57.0L396 57.2L398 57.4L400 57.6L402 57.8L404 57.9L406 58.0L408 58.1L410 58.2L412 58.3L414 58.4L416 58.5L418 58.5L420 58.6L422 58.6L424 58.7L426 58.7L428 58.7L430 58.8L432 58.8L434 58.8L436 58.8L438 58.9L440 58.9L442 58.9L444 58.9L446 58.9L448 58.9L450 58.9L452 58.9L454 58.9L456 59.0L458 59.0L460 59.0L462 59.0L464 59.0L466 59.0L468 59.0L470 59.0L472 59.0L474 59.0L476 59.0L478 8.2L480 10.8L482 13.3L484 15.6L486 17.8L488 19.9L490 21.9L492 23.7L494 25.5L496 27.2L498 28.8L500 30.4L502 31.8L504 33.2L506 34.5L508 35.8L510 36.9L512 38.1L514 39.1L516 40.1L518 41.1L520 42.0L522 42.9L524 43.7L526 44.5L528 45.2L530 45.9L532 46.6L534 47.2L536 47.8L538 48.4L540 48.9L542 49.4L544 49.9L546 50.4L548 50.8L550 51.2L552 51.6L554 52.0L556 52.3L558 52.7L560 53.0L562 53.3L564 53.6L566 53.9L568 54.1L570 54.4L572 54.6L574 54.8L576 55.0L578 55.2L580 55.4L582 55.6L584 55.8L586 56.0L588 56.1L590 56.3L592 56.4L594 56.5L596 56.7L598 56.8L600 56.9L602 57.0L604 42.3L606 44.2L608 45.9L610 47.3L612 48.6L614 49.8L616 50.8L618 51.8L620 52.6L622 53.3L624 53.9L626 54.5L628 55.0L630 55.5L632 55.9L634 56.2L636 56.5L638 56.8L640 57.0L642 57.3L644 57.5L646 57.6L648 57.8L650 57.9L652 58.0L654 58.2L656 58.2L658 58.3L660 58.4L662 58.5L664 58.5L666 58.6L668 58.6L670 58.7L672 58.7L674 58.7L676 58.7L678 58.7L680 58.7L682 58.7L684 58.8L686 58.8L688 58.8L690 58.8L692 58.8L694 58.8L696 58.8L698 58.8L700 58.8L702 58.9L704 58.9L706 58.9L708 58.9L710 58.9L712 58.9L714 58.9L716 58.9L718 58.9L720 58.9L722 58.9L724 58.9L726 14.8L728 17.6L730 20.1L732 22.6L734 24.8L736 26.9L738 28.9L740 30.8L742 32.6L744 34.2L746 35.7L748 37.2L750 38.5L752 39.8L754 41.0L756 42.1L758 43.2L760 44.1L762 45.1L764 45.9L766 46.7L768 47.5L770 48.2L772 48.9L774 49.5L776 50.1L778 50.7L780 51.2L782 51.7L784 52.1L786 52.5L788 52.9L790 53.3L792 53.7L794 54.0L796 54.3L798 54.6L800 54.9L802 55.1L804 55.4L806 55.6L808 55.8L810 56.0L812 56.2L814 56.4L816 56.5L818 56.7L820 56.8L822 57.0L824 57.1L826 57.2L828 57.3L830 57.4L832 57.5L834 57.6L836 57.7L838 42.1L840 44.0L842 45.7L844 47.2L846 48.5L848 49.7L850 50.7L852 51.7L854 52.5L856 53.2L858 53.9L860 54.4L862 54.9L864 55.4L866 55.8L868 56.2L870 56.5L872 56.8L874 57.0L876 57.2L878 57.4L880 57.6L882 57.8L884 57.9L886 58.0L888 58.1L890 58.2L892 58.3L894 58.4L896 58.5L898 58.5L900 58.6L902 58.6L904 58.7L906 58.7L908 58.7L910 58.8L912 58.8L914 58.8L916 58.8L918 58.9L920 58.9L922 58.9L924 58.9L926 58.9L928 58.9L930 58.9L932 58.9L934 58.9L936 58.9L938 59.0L940 59.0L942 59.0L944 59.0L946 59.0L948 59.0L950 59.0L952 59.0L954 59.0L956 59.0L958 59.0L960 59.0L960 59Z"/></svg></div>
+      <div class="lane"><div><h3>It finds the beat</h3><p>Tempo and position, corrected gently as the band speeds up or slows down.</p></div>
+        <svg viewBox="0 0 960 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 8H228V52H0Z"/><path fill="#3fd68f" d="M240 8H468V52H240ZM480 8H708V52H480ZM720 8H948V52H720Z"/></svg></div>
+      <div class="lane"><div><h3>It sends the clock</h3><p>24 MIDI ticks per beat, to any program or device that accepts MIDI clock.</p></div>
+        <svg viewBox="0 0 960 60" preserveAspectRatio="none" aria-hidden="true"><path stroke="#edf2f7" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M0.75 18V60M10.75 34V60M20.75 34V60M30.75 34V60M40.75 34V60M50.75 34V60M60.75 34V60M70.75 34V60M80.75 34V60M90.75 34V60M100.75 34V60M110.75 34V60M120.75 34V60M130.75 34V60M140.75 34V60M150.75 34V60M160.75 34V60M170.75 34V60M180.75 34V60M190.75 34V60M200.75 34V60M210.75 34V60M220.75 34V60M230.75 34V60M240.75 18V60M250.75 34V60M260.75 34V60M270.75 34V60M280.75 34V60M290.75 34V60M300.75 34V60M310.75 34V60M320.75 34V60M330.75 34V60M340.75 34V60M350.75 34V60M360.75 34V60M370.75 34V60M380.75 34V60M390.75 34V60M400.75 34V60M410.75 34V60M420.75 34V60M430.75 34V60M440.75 34V60M450.75 34V60M460.75 34V60M470.75 34V60M480.75 18V60M490.75 34V60M500.75 34V60M510.75 34V60M520.75 34V60M530.75 34V60M540.75 34V60M550.75 34V60M560.75 34V60M570.75 34V60M580.75 34V60M590.75 34V60M600.75 34V60M610.75 34V60M620.75 34V60M630.75 34V60M640.75 34V60M650.75 34V60M660.75 34V60M670.75 34V60M680.75 34V60M690.75 34V60M700.75 34V60M710.75 34V60M720.75 18V60M730.75 34V60M740.75 34V60M750.75 34V60M760.75 34V60M770.75 34V60M780.75 34V60M790.75 34V60M800.75 34V60M810.75 34V60M820.75 34V60M830.75 34V60M840.75 34V60M850.75 34V60M860.75 34V60M870.75 34V60M880.75 34V60M890.75 34V60M900.75 34V60M910.75 34V60M920.75 34V60M930.75 34V60M940.75 34V60M950.75 34V60"/></svg></div>
+    </div>
+  </section>
+  <section>
+    <h2>One color tells you how it is doing</h2>
+    <dl class="states">
+      <div style="--c:var(--synced)"><dt>Green</dt><dd>In sync. The beat is clear and the clock lands on it.</dd></div>
+      <div style="--c:var(--seeking)"><dt>Orange</dt><dd>Seeking. A running clock carries on at the last tempo.</dd></div>
+      <div style="--c:var(--held)"><dt>Blue</dt><dd>Held. The tempo stays put, even through speech or silence.</dd></div>
+      <div style="--c:var(--idle)"><dt>Gray</dt><dd>Silent, or switched off.</dd></div>
+    </dl>
+  </section>
+  <section class="desk">
+    <h2>Made for a busy desk</h2>
+    <div>
+      <p>The panel floats above your other software with buttons large enough for a touchscreen, and it leaves your keyboard focus alone. Tempo and beat also show in the Dock and the menu bar.</p>
+      <p>Pick a single channel from your mixing console, such as the kick, to give it the clearest beat.</p>
+      <p>Tactus counts in four and does not guess where the bar starts. Press “This is the 1” and it restarts your gear on the next one.</p>
+    </div>
+  </section>
+  <section class="name">
+    <p><i lang="la">Tactus</i> is Latin for “touch”. In Renaissance music it was the basic beat, shown by a movement of the hand.</p>
+    <p>Today it still means the beat you naturally tap along to.</p>
+  </section>
+  <footer>Tactus is a personal project for macOS 13 and later. For now, it is not available for download.</footer>
+</main>
+<script>
+const box=document.querySelector('.panel'),frame=box.querySelector('iframe');
+new ResizeObserver(()=>{frame.style.transform='scale('+box.clientWidth/640+')'}).observe(box);
+// The panel reports its color; the page takes it over.
+addEventListener('message',e=>{
+  const t=e.source===frame.contentWindow&&e.data&&e.data.tactus;if(!t)return;
+  if(document.body.dataset.sync!==String(t.sync))document.body.dataset.sync=t.sync;
+});
+</script>
+</body>
+</html>

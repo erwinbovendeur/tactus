@@ -13,6 +13,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Tactus"
 cp Resources/index.html Resources/Tactus.icns "$APP/Contents/Resources/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# The website embeds the same panel.
+cp Resources/index.html site/panel.html
 # File attributes from iCloud or a download make codesign fail.
 xattr -cr "$APP"
 if [ -n "${SIGN_ID:-}" ]; then

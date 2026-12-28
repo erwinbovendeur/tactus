@@ -56,4 +56,5 @@ The beat count assumes 4/4 time and the 1 is not detected automatically: tap "Th
 - `Sources/BeatEngine`: detection and clock, without Apple frameworks
 - `Sources/Tactus`: Core Audio, CoreMIDI, Dock and window
 - `Resources/index.html`: the panel; open it in a browser for a demo
+- `site`: the website; preview it with `python3 -m http.server --directory site`
 - `swift run -c release beatcheck song.wav`: test detection on a 16-bit WAV file

@@ -181,6 +181,8 @@ if(!native){
     else if(k==='auto')d.manual=d.hold=false;else if(k==='one')p=Math.round(p)%4===0?p:p-Math.round(p)%4;
     else if(k==='tap'){const n=performance.now();if(n-taps[taps.length-1]>2000)taps=[];taps.push(n);if(taps.length>2){d.bpm=Math.min(230,60000*(taps.length-1)/(n-taps[0]));p=Math.round(p);d.manual=true}}
     else if(k==='midi')c.midi[0].on=!c.midi[0].on;else if(k in c){c[k]=v}Tactus.config(c)};
-  Tactus.config(c);setInterval(()=>{const n=performance.now();if(d.running)p+=(n-last)/60000*d.bpm;last=n;p=(p%4+4)%4;Tactus.state({...d,beat:Math.floor(p),phase:p%1,level:-14-8*(p%1),sync:!d.enabled?0:d.hold?3:d.sync})},33);
+  Tactus.config(c);setInterval(()=>{const n=performance.now();if(d.running)p+=(n-last)/60000*d.bpm;last=n;p=(p%4+4)%4;const now={...d,beat:Math.floor(p),phase:p%1,level:-14-8*(p%1),sync:!d.enabled?0:d.hold?3:d.sync};Tactus.state(now);
+    // Embedded in the website: let the page follow the color.
+    if(parent!==window)parent.postMessage({tactus:{sync:now.sync}},'*')},33);
 }
 </script></body></html>
