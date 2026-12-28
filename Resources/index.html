@@ -97,6 +97,8 @@ const native=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.tactu
 const send=(cmd,value,age)=>native?native.postMessage({cmd,value:value??0,age:age??0}):demo(cmd,value);
 const ageOf=e=>Math.max(0,(performance.now()-e.timeStamp)/1000);
 let S={},C={},at=0;
+// Only write text that changed: WebKit drops a click when the text under it is replaced between press and release.
+const label=(q,t)=>{const e=$(q);if(e.textContent!==t)e.textContent=t};
 
 const Tactus={
   state(s){S=s;at=performance.now();
@@ -112,12 +114,12 @@ const Tactus={
     else if(s.silent)m='Waiting for sound';
     else if(s.sync===2)m=s.manual?'In sync with your tempo':'In sync';
     else m=s.running?'Seeking, tempo continues':'Seeking the beat';
-    if($('#status').textContent!==m)$('#status').textContent=m;
+    label('#status',m);
     $('#meter i').style.transform='scaleX('+Math.min(1,Math.max(0,(s.level+70)/70))+')';
     $('#meter').classList.toggle('quiet',s.silent);
-    $('#hold').setAttribute('aria-pressed',s.hold);$('#hold').textContent=s.hold?'Release':'Hold';
+    $('#hold').setAttribute('aria-pressed',s.hold);label('#hold',s.hold?'Release':'Hold');
     $('#hold').disabled=!t;$('#one').disabled=!s.running;
-    $('#go').textContent=s.enabled?'Stop clock':'Start clock';$('#go').classList.toggle('off',s.enabled);
+    label('#go',s.enabled?'Stop clock':'Start clock');$('#go').classList.toggle('off',s.enabled);
     $('#auto').disabled=!s.manual&&!s.hold;
     $$('#range button').forEach(x=>x.setAttribute('aria-checked',+x.dataset.v===s.range));
     $$('[data-cmd=scale]').forEach(x=>x.disabled=!t||s.bpm*x.dataset.value<45||s.bpm*x.dataset.value>230);
