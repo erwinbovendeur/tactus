@@ -38,6 +38,7 @@ macOS app that listens to live music and sends MIDI clock in time with it. A hom
 - The menu bar item exists alongside the Dock icon, because an auto-hiding Dock hides the tempo. It has a fixed width so neighboring icons do not shift.
 - A tapped tempo expires on silence, so it does not carry over to the next song.
 - The 1 is not detected; 4/4 time is assumed.
+- License: MIT with the Commons Clause. Free to use, also at paid gigs, but not to sell. Call it "source available", never "open source".
 
 ## Usage
 

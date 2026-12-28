@@ -60,3 +60,7 @@ The beat count assumes 4/4 time and the 1 is not detected automatically: tap "Th
 - `Resources/index.html`: the panel; open it in a browser for a demo
 - `site`: the website; preview it with `python3 -m http.server --directory site`
 - `swift run -c release beatcheck song.wav`: test detection on a 16-bit WAV file
+
+## License
+
+MIT with the [Commons Clause](https://commonsclause.com), see [LICENSE](LICENSE). In short: use Tactus for free, also at paid gigs, and change and share it as you like, but do not sell it. This makes it source available, not open source.

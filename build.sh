@@ -35,6 +35,7 @@ if [ "${1:-}" = dmg ]; then
   STAGE="$(mktemp -d)"
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications"
+  cp LICENSE "$STAGE/LICENSE.txt"
   hdiutil create -volname Tactus -srcfolder "$STAGE" -format UDZO -ov build/Tactus.dmg
   rm -rf "$STAGE"
   if [ -n "${SIGN_ID:-}" ]; then codesign --force --timestamp --sign "$SIGN_ID" build/Tactus.dmg; fi
