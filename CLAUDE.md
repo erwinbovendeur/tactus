@@ -32,6 +32,7 @@ macOS app that listens to live music and sends MIDI clock in time with it. A hom
 
 ## Decisions
 
+- Read `.impeccable.md` before any design work: users, personality, status colors and the five design principles.
 - Swift with an HTML panel, so the controls can be tested without a Mac.
 - Colors: green in sync, orange seeking, blue held, gray silent or off. Same color in the Dock and the menu bar (darker shades on a light menu bar). The idea comes from Pulse 2 (Hybrid Constructs); do not copy its design.
 - "In sync" requires confidence > 0.45 and phase error < 0.06 beat; it drops out at 0.35 and 0.12. Speech sometimes reaches 0.4-0.6, so it can briefly turn green.
