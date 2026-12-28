@@ -1,0 +1,56 @@
+# Tactus
+
+Listens to music and sends MIDI clock in time with it. Lives in the Dock, with large buttons made for a touchscreen. Original code, inspired by Waveclock.
+
+## Installing
+
+Requires macOS 13 or later. Install Apple's build tools once: `xcode-select --install`.
+
+```bash
+cd Tactus
+./build.sh install
+```
+
+This builds the app, puts it in Applications and in the Dock (the Dock restarts briefly) and launches it. Grant access to the microphone; that is what macOS calls every audio input.
+
+To distribute with your own certificate: `SIGN_ID="Developer ID Application: ..." ./build.sh`, then notarize.
+
+## Connecting
+
+- **MIDI:** in your lighting or music software, choose the input `Tactus` as MIDI clock. Turn on physical outputs in Settings.
+- **Mixing console:** choose it as the audio input, then pick the channel, for example the kick.
+- **Sound from the Mac itself:** use a virtual cable such as BlackHole and choose it as the input.
+
+## Colors
+
+The panel and the Dock icon use the same color.
+
+| Color | Meaning |
+| --- | --- |
+| Green | In sync: the beat is clear and the clock lands on it |
+| Orange | Seeking or unsure; a running clock continues at the last tempo |
+| Blue | Tempo held |
+| Gray | Silent or off |
+
+The white beat is the 1.
+
+## Controls
+
+| Button | Does |
+| --- | --- |
+| Dock icon | Show or hide the panel; displays tempo and beat itself |
+| Large tempo area | Takes over tempo and beat from 3 taps onwards |
+| ½× / 2× | Halve or double the tempo |
+| This is the 1 | The nearest beat becomes the 1; the receiver restarts on the next 1 |
+| Hold | Tempo keeps running, even through speech or silence |
+| Slow / Normal / Fast | Preference around 76, 108 or 170 BPM |
+| Auto | Let go of your own tempo and listen again |
+
+The beat count assumes 4/4 time and the 1 is not detected automatically: tap "This is the 1".
+
+## Code
+
+- `Sources/BeatEngine`: detection and clock, without Apple frameworks
+- `Sources/Tactus`: Core Audio, CoreMIDI, Dock and window
+- `Resources/index.html`: the panel; open it in a browser for a demo
+- `swift run -c release beatcheck song.wav`: test detection on a 16-bit WAV file

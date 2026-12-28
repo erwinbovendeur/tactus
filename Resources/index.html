@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tactus</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#18222f;--key:#26354a;--key2:#30425b;--line:#3b4f6a;--ink:#edf2f7;--dim:#a3b4c7;--held:#7dc2f0;--beat:#7dc2f0;--sync:#8b9db3;--off:#33445a}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:transparent}
+body{font:600 16px/1.25 -apple-system,"SF Pro Text",system-ui,sans-serif;color:var(--ink);cursor:default}
+button{font:inherit;color:inherit;border:0;background:var(--key);border-radius:14px;touch-action:manipulation;min-height:58px;padding:0 12px}
+button:active{background:var(--key2)}
+button:focus-visible{outline:3px solid var(--beat);outline-offset:-3px}
+button[aria-pressed=true],button[aria-checked=true]{background:var(--ink);color:#16202c}
+button:disabled{opacity:.4}
+/* One color shows the state: green in sync, orange seeking, blue held, gray silent. */
+body[data-sync="1"]{--sync:#ffb33d}body[data-sync="2"]{--sync:#3fd68f}body[data-sync="3"]{--sync:#7dc2f0}
+.page{position:absolute;inset:0;background:var(--bg);padding:28px 16px 16px;display:grid;gap:10px}
+[hidden]{display:none!important}
+#main{grid-template-rows:auto 1fr 58px 58px}
+.top{display:flex;align-items:center;gap:10px;height:44px}
+#status{flex:1;font-size:19px;color:var(--sync);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+#meter{width:120px;height:10px;border-radius:5px;background:var(--off);overflow:hidden;position:relative}
+#meter i{position:absolute;inset:0;background:var(--beat);transform-origin:left;transform:scaleX(0)}
+#meter.quiet i{background:var(--dim)}
+.sq{width:52px;min-height:44px;height:44px;padding:0;display:grid;place-items:center}
+.sq svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tap{position:relative;overflow:hidden;border-radius:22px;padding:14px 18px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;background:color-mix(in srgb,var(--sync) 20%,var(--bg));transition:background-color .25s}
+#tap::before{content:"";position:absolute;inset:0;background:var(--sync);opacity:var(--glow,0)}
+#tap:active{background:color-mix(in srgb,var(--sync) 38%,var(--bg))}
+#tap>*{position:relative}
+#bpm{font:600 128px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+#bpm small{font-size:56px}
+#bpm .none{font-size:34px;letter-spacing:0;line-height:128px;color:var(--dim)}
+#hint{position:absolute;right:18px;top:14px;font-size:15px;font-weight:500;color:#cfdae6}
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:34px;width:100%}
+.beats i{border-radius:9px;border:2px solid color-mix(in srgb,var(--sync) 55%,transparent)}
+.beats i.on{background:var(--sync);border-color:var(--sync)}.beats i.on:first-child{background:var(--ink);border-color:var(--ink)}
+.row{display:grid;gap:10px}
+.r5{grid-template-columns:1fr 1fr 1.5fr 1.5fr 1.7fr}
+.r4{grid-template-columns:3fr 1fr}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--key);border-radius:14px}
+#go{background:var(--ink);color:#16202c}
+#go.off{background:var(--key);color:var(--ink)}
+#set{grid-template-rows:44px 1fr}
+#set h1{font-size:19px;flex:1}
+.scroll{overflow-y:auto;display:grid;gap:18px;align-content:start;touch-action:pan-y;padding-right:4px}
+.scroll h2{font-size:15px;color:var(--dim);font-weight:600;margin-bottom:8px}
+.list{display:grid;gap:6px}
+.list button{text-align:left;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list small{font-weight:500;opacity:.75;white-space:nowrap}
+.step{display:grid;grid-template-columns:1fr 64px 104px 64px;gap:6px;align-items:center}
+.step output{text-align:center;font-variant-numeric:tabular-nums}
+.step button{font-size:24px;padding:0}
+.step p,.note{font-weight:500;color:var(--dim);font-size:14px;line-height:1.35}
+#warn{background:#5a2f22;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;font-size:15px}
+#warn span{flex:1}
+#warn button{background:var(--ink);color:#16202c;min-height:44px}
+@media (prefers-reduced-motion:reduce){#tap::before{display:none}}
+</style></head><body data-sync="0">
+<section class="page" id="main">
+  <div class="top">
+    <div id="status" role="status">Waiting for sound</div>
+    <div id="meter" aria-hidden="true"><i></i></div>
+    <button class="sq" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+    <button class="sq" data-cmd="hide" aria-label="Hide panel"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+  </div>
+  <button id="tap" aria-label="Tap along with the music"><span id="hint">Tap along</span><span id="bpm"></span><span class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <div class="row r5">
+    <button data-cmd="scale" data-value="0.5" aria-label="Halve tempo">½×</button>
+    <button data-cmd="scale" data-value="2" aria-label="Double tempo">2×</button>
+    <button id="one">This is the 1</button>
+    <button id="hold" aria-pressed="false">Hold</button>
+    <button id="go">Stop clock</button>
+  </div>
+  <div class="row r4">
+    <div class="seg" id="range" role="radiogroup" aria-label="Type of music"><button role="radio" data-v="0">Slow</button><button role="radio" data-v="1">Normal</button><button role="radio" data-v="2">Fast</button></div>
+    <button id="auto">Auto</button>
+  </div>
+</section>
+<section class="page" id="set" hidden>
+  <div class="top"><h1>Settings</h1><button id="back" style="min-height:44px;padding:0 22px">Done</button></div>
+  <div class="scroll">
+    <div id="warn" hidden><span>Tactus is not allowed to use the audio input. Turn this on and restart Tactus.</span><button data-cmd="privacy">Open macOS settings</button></div>
+    <div><h2>Audio input</h2><div class="list" id="devs"></div></div>
+    <div class="step" id="chan"></div>
+    <div><h2>MIDI outputs</h2><p class="note" style="margin-bottom:8px">The “Tactus” port is always available in other programs. Only choose extra outputs here.</p><div class="list" id="outs"></div></div>
+    <div><h2>Silence</h2><div class="list"><button id="sos" aria-pressed="false"><span>Stop the clock on silence</span><small></small></button></div></div>
+    <div class="step" id="thr"></div><div class="step" id="rel"></div>
+    <div><h2>Timing</h2><div class="step" id="lead"></div></div>
+    <div><h2>Panel size</h2><div class="seg" id="zoom" role="radiogroup" aria-label="Size"><button role="radio" data-v="1">Normal</button><button role="radio" data-v="1.3">Large</button><button role="radio" data-v="1.6">Extra large</button></div></div>
+    <button data-cmd="quit">Quit Tactus</button>
+  </div>
+</section>
+<script>
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const native=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.tactus;
+const send=(cmd,value,age)=>native?native.postMessage({cmd,value:value??0,age:age??0}):demo(cmd,value);
+const ageOf=e=>Math.max(0,(performance.now()-e.timeStamp)/1000);
+let S={},C={},at=0;
+
+const Tactus={
+  state(s){S=s;at=performance.now();
+    document.body.dataset.sync=s.sync;
+    const t=s.bpm>0?s.bpm.toFixed(1).split('.'):null;
+    const h=t?t[0]+'<small>.'+t[1]+'</small>':'<span class="none">Tap 3× or play music</span>';
+    if($('#bpm').dataset.h!==h){$('#bpm').innerHTML=h;$('#bpm').dataset.h=h}
+    let m;
+    if(C.micDenied)m='No audio access, see settings';
+    else if(!s.enabled)m='Clock is off';
+    else if(s.hold)m='Tempo held';
+    else if(C.active==='')m='No audio input found';
+    else if(s.silent)m='Waiting for sound';
+    else if(s.sync===2)m=s.manual?'In sync with your tempo':'In sync';
+    else m=s.running?'Seeking, tempo continues':'Seeking the beat';
+    if($('#status').textContent!==m)$('#status').textContent=m;
+    $('#meter i').style.transform='scaleX('+Math.min(1,Math.max(0,(s.level+70)/70))+')';
+    $('#meter').classList.toggle('quiet',s.silent);
+    $('#hold').setAttribute('aria-pressed',s.hold);$('#hold').textContent=s.hold?'Release':'Hold';
+    $('#hold').disabled=!t;$('#one').disabled=!s.running;
+    $('#go').textContent=s.enabled?'Stop clock':'Start clock';$('#go').classList.toggle('off',s.enabled);
+    $('#auto').disabled=!s.manual&&!s.hold;
+    $$('#range button').forEach(x=>x.setAttribute('aria-checked',+x.dataset.v===s.range));
+    $$('[data-cmd=scale]').forEach(x=>x.disabled=!t||s.bpm*x.dataset.value<45||s.bpm*x.dataset.value>230);
+  },
+  config(c){C=c;
+    $('#warn').hidden=!c.micDenied;
+    const row=(label,small,on,fn,role)=>{const b=document.createElement('button');b.setAttribute(role==='radio'?'aria-checked':'aria-pressed',on);if(role)b.setAttribute('role',role);
+      const a=document.createElement('span'),s=document.createElement('small');a.textContent=label;s.textContent=small;b.append(a,s);b.onclick=fn;return b};
+    $('#devs').replaceChildren(row('macOS default',c.device?'':c.active,!c.device,()=>send('device',''),'radio'),
+      ...c.devices.map(d=>row(d.name,d.channels===1?'1 channel':d.channels+' channels',d.uid===c.device,()=>send('device',d.uid),'radio')));
+    const outs=c.midi.map(m=>row(m.name,m.on?'On':'Off',m.on,()=>send('midi',m.id)));
+    if(outs.length)$('#outs').replaceChildren(...outs);else $('#outs').innerHTML='<p class="note">No other MIDI outputs connected.</p>';
+    const step=(id,label,note,val,show,lo,hi,by,cmd)=>{const el=$(id);
+      el.innerHTML='<div>'+label+'<p>'+note+'</p></div><button aria-label="Less">−</button><output>'+show+'</output><button aria-label="More">+</button>';
+      const [a,b]=el.querySelectorAll('button');a.disabled=val<=lo;b.disabled=val>=hi;
+      a.onclick=()=>send(cmd,Math.max(lo,val-by));b.onclick=()=>send(cmd,Math.min(hi,val+by))};
+    const ch=c.channel>c.activeChannels?0:c.channel;
+    $('#chan').hidden=c.activeChannels<2;
+    step('#chan','Channel','Choose the kick, for example, for the tightest beat',ch,ch?ch:'All',0,c.activeChannels,1,'channel');
+    $('#sos').setAttribute('aria-pressed',c.stopOnSilence);$('#sos small').textContent=c.stopOnSilence?'On':'Off';
+    $('#thr').hidden=$('#rel').hidden=!c.stopOnSilence;
+    step('#thr','Silent below','Raise it if noise keeps the clock running',c.threshold,c.threshold+' dB',-80,-15,5,'threshold');
+    step('#rel','Wait time','How long it has to be silent',c.release,c.release+' s',.5,10,.5,'release');
+    step('#lead','Send clock earlier','If your lights lag behind the music',c.lead,c.lead+' ms',-100,250,5,'lead');
+    $$('#zoom button').forEach(x=>x.setAttribute('aria-checked',Math.abs(+x.dataset.v-c.zoom)<.01));
+  }};
+// Buttons act on release, except "Tap along" and "This is the 1": those two respond immediately on touch.
+$('#tap').addEventListener('pointerdown',e=>send('tap',0,ageOf(e)));
+$('#one').addEventListener('pointerdown',e=>send('one',0,ageOf(e)));
+for(const [id,cmd] of [['#tap','tap'],['#one','one']])$(id).addEventListener('keydown',e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter'))send(cmd,0,ageOf(e))});
+$$('[data-cmd]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.cmd,+b.dataset.value||0)));
+$('#hold').onclick=()=>send('hold',S.hold?0:1);
+$('#go').onclick=()=>send('enabled',S.enabled?0:1);
+$('#auto').onclick=()=>send('auto');
+$('#sos').onclick=()=>send('stopOnSilence',C.stopOnSilence?0:1);
+$$('#range button').forEach(b=>b.onclick=()=>send('range',+b.dataset.v));
+$$('#zoom button').forEach(b=>b.onclick=()=>send('zoom',+b.dataset.v));
+$('#gear').onclick=()=>{$('#main').hidden=true;$('#set').hidden=false};
+$('#back').onclick=()=>{$('#set').hidden=true;$('#main').hidden=false};
+// Many touchscreens on the Mac report touch as a mouse: scroll by dragging in that case.
+{const el=$('.scroll');let y0=null,top0=0,moved=false;
+el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){y0=e.clientY;top0=el.scrollTop}moved=false});
+addEventListener('pointermove',e=>{if(y0===null)return;const d=e.clientY-y0;if(Math.abs(d)>10)moved=true;if(moved)el.scrollTop=top0-d});
+addEventListener('pointerup',()=>{y0=null});
+el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+const cells=$$('.beats i'),pad=$('#tap');
+(function draw(){
+  let p=S.running?S.beat+S.phase+(performance.now()-at)/1000*S.bpm/60:-1,b=p<0?-1:Math.floor(p)%4;
+  cells.forEach((c,i)=>c.classList.toggle('on',i===b));
+  pad.style.setProperty('--glow',p<0?0:((b===0?.5:.3)*Math.pow(1-p%1,2.5)).toFixed(3));
+  requestAnimationFrame(draw)})();
+
+// Without the app (in a regular browser) the page plays a demo.
+let demo=()=>{};
+if(!native){
+  const d={bpm:124.3,conf:.9,level:-14,running:true,enabled:true,hold:false,silent:false,manual:false,range:1,sync:+(location.hash.slice(1)||2)};let p=0,last=performance.now(),taps=[];
+  const c={devices:[{uid:'a',name:'MacBook microphone',channels:1},{uid:'b',name:'M32R',channels:32}],device:'b',active:'M32R',activeChannels:32,channel:1,midi:[{id:1,name:'IAC Driver Bus 1',on:true}],stopOnSilence:true,threshold:-50,release:2,lead:15,zoom:1,micDenied:false};
+  demo=(k,v)=>{if(k==='hold')d.hold=!!v;else if(k==='enabled')d.enabled=d.running=!!v;else if(k==='scale'){d.bpm*=v;d.manual=true}else if(k==='range'){d.range=v;d.manual=false}
+    else if(k==='auto')d.manual=d.hold=false;else if(k==='one')p=Math.round(p)%4===0?p:p-Math.round(p)%4;
+    else if(k==='tap'){const n=performance.now();if(n-taps[taps.length-1]>2000)taps=[];taps.push(n);if(taps.length>2){d.bpm=Math.min(230,60000*(taps.length-1)/(n-taps[0]));p=Math.round(p);d.manual=true}}
+    else if(k==='midi')c.midi[0].on=!c.midi[0].on;else if(k in c){c[k]=v}Tactus.config(c)};
+  Tactus.config(c);setInterval(()=>{const n=performance.now();if(d.running)p+=(n-last)/60000*d.bpm;last=n;p=(p%4+4)%4;Tactus.state({...d,beat:Math.floor(p),phase:p%1,level:-14-8*(p%1),sync:!d.enabled?0:d.hold?3:d.sync})},33);
+}
+</script></body></html>
