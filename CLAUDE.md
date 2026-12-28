@@ -24,14 +24,16 @@ macOS app that listens to live music and sends MIDI clock in time with it. A hom
 - `AudioInput.swift`: Core Audio IOProc. Channel 0 = everything mixed, otherwise 1, 2, 3...
 - `MidiOut.swift`: virtual port plus selected outputs.
 - `main.swift`, `Panel.swift`, `DockIcon.swift`: floating `NSPanel` with WKWebView, and the Dock icon.
+- `MenuBarItem.swift`: tempo and beat in the menu bar. Click toggles the panel, right-click opens the menu.
 - `Resources/index.html`: the entire panel. In a browser it plays a demo; `#0` to `#3` after the URL selects the state.
 - `swift run -c release beatcheck song.wav [slow|normal|fast]`: test detection on a 16-bit WAV.
 
 ## Decisions
 
 - Swift with an HTML panel, so the controls can be tested without a Mac.
-- Colors: green in sync, orange seeking, blue held, gray silent or off. Same color in the Dock. The idea comes from Pulse 2 (Hybrid Constructs); do not copy its design.
+- Colors: green in sync, orange seeking, blue held, gray silent or off. Same color in the Dock and the menu bar (darker shades on a light menu bar). The idea comes from Pulse 2 (Hybrid Constructs); do not copy its design.
 - "In sync" requires confidence > 0.45 and phase error < 0.06 beat; it drops out at 0.35 and 0.12. Speech sometimes reaches 0.4-0.6, so it can briefly turn green.
+- The menu bar item exists alongside the Dock icon, because an auto-hiding Dock hides the tempo. It has a fixed width so neighboring icons do not shift.
 - A tapped tempo expires on silence, so it does not carry over to the next song.
 - The 1 is not detected; 4/4 time is assumed.
 

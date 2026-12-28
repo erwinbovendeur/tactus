@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private let conductor = Conductor()
     private let audio = AudioInput()
     private let dock = DockIcon(frame: NSRect(x: 0, y: 0, width: 128, height: 128))
+    private let menuBar = MenuBarItem()
     private var panel: TouchPanel!
     private var web: TouchWebView!
     private var grip: Grip!
@@ -27,6 +28,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "MIDI clock running")
         NSApp.dockTile.contentView = dock
         dock.show(bpm: 0, beat: 0, running: false, sync: .idle)
+        menuBar.show(bpm: 0, beat: 0, running: false, sync: .idle)
+        menuBar.onClick = { [weak self] in self?.togglePanel() }
+        menuBar.menu = { [weak self] in
+            let m = self?.controlMenu() ?? NSMenu()
+            m.addItem(.separator())
+            m.addItem(withTitle: "Quit Tactus", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+            return m
+        }
         buildMenu()
         buildPanel()
         applySettings()
@@ -116,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         grip.frame = NSRect(x: size.width / 2 - 100 * z, y: size.height - 26 * z, width: 200 * z, height: 26 * z)
     }
 
-    // MARK: Dock
+    // MARK: Dock and menu bar
 
     /// Tap on the Dock icon: show or hide the panel.
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -128,7 +137,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if panel.isVisible { panel.orderOut(nil) } else { layoutPanel(); panel.orderFrontRegardless() }
     }
 
-    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? { controlMenu() }
+
+    private func controlMenu() -> NSMenu {
         let s = conductor.snapshot(), m = NSMenu()
         m.addItem(withTitle: s.enabled ? "Stop clock" : "Start clock", action: #selector(menuToggle), keyEquivalent: "").target = self
         m.addItem(withTitle: s.hold ? "Follow the music" : "Hold tempo", action: #selector(menuHold), keyEquivalent: "").target = self
@@ -171,6 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     @objc private func refresh() {
         let s = conductor.snapshot()
         dock.show(bpm: s.bpm, beat: s.beat, running: s.running, sync: s.sync)
+        menuBar.show(bpm: s.bpm, beat: s.beat, running: s.running, sync: s.sync)
         ticks += 1
         // Every 2 s: is the audio device still there, and still running at the same sample rate?
         if ticks % 60 == 0 && !micDenied && audio.current != nil && !audio.isHealthy { startAudio() }

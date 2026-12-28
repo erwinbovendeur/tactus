@@ -1,6 +1,6 @@
 # Tactus
 
-Listens to music and sends MIDI clock in time with it. Lives in the Dock, with large buttons made for a touchscreen. Original code, inspired by Waveclock.
+Listens to music and sends MIDI clock in time with it. Lives in the Dock and the menu bar, with large buttons made for a touchscreen. Original code, inspired by Waveclock.
 
 ## Installing
 
@@ -23,7 +23,7 @@ To distribute with your own certificate: `SIGN_ID="Developer ID Application: ...
 
 ## Colors
 
-The panel and the Dock icon use the same color.
+The panel, the Dock icon and the menu bar item use the same color.
 
 | Color | Meaning |
 | --- | --- |
@@ -32,13 +32,14 @@ The panel and the Dock icon use the same color.
 | Blue | Tempo held |
 | Gray | Silent or off |
 
-The white beat is the 1.
+The white beat is the 1 (black on a light menu bar).
 
 ## Controls
 
 | Button | Does |
 | --- | --- |
 | Dock icon | Show or hide the panel; displays tempo and beat itself |
+| Menu bar item | Shows tempo and beat; click to show or hide the panel, right-click for the menu. Hold ⌘ and drag to move it |
 | Large tempo area | Takes over tempo and beat from 3 taps onwards |
 | ½× / 2× | Halve or double the tempo |
 | This is the 1 | The nearest beat becomes the 1; the receiver restarts on the next 1 |
