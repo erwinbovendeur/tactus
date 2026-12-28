@@ -231,7 +231,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "scale": conductor.scaleTempo(num)
         case "hold": conductor.setHold(num != 0)
         case "enabled": conductor.setEnabled(num != 0)
-        case "auto": conductor.automatic()
         case "hide": panel.orderOut(nil)
         case "quit": NSApp.terminate(nil)
         case "privacy":

@@ -158,10 +158,13 @@ final class Conductor {
         }
     }
 
+    /// On: the tempo stays fixed. Off: forget the user's tempo and follow the music freely again.
     func setHold(_ on: Bool) {
         queue.async {
+            if !on { self.taps = []; self.tracker.clearHint() }
             self.locked {
                 self.hold = on && self.current != nil
+                if !on { self.manual = false }
                 if self.hold && self.enabled { self.clock.begin(at: hostNow()) }
             }
         }
@@ -198,15 +201,6 @@ final class Conductor {
             self.lock.lock(); let c = self.current; self.lock.unlock()
             guard let c, BeatTracker.bpmLimits.contains(c.bpm * f) else { return }
             self.force(BeatEstimate(beatTime: c.beatTime + self.lead, period: c.period / f, confidence: c.confidence))
-        }
-    }
-
-    /// Back to fully automatic.
-    func automatic() {
-        queue.async {
-            self.taps = []
-            self.tracker.clearHint()
-            self.locked { self.manual = false; self.hold = false }
         }
     }
 

@@ -37,7 +37,6 @@ body[data-sync="1"]{--sync:#ffb33d}body[data-sync="2"]{--sync:#3fd68f}body[data-
 .beats i.on{background:var(--sync);border-color:var(--sync)}.beats i.on:first-child{background:var(--ink);border-color:var(--ink)}
 .row{display:grid;gap:10px}
 .r5{grid-template-columns:1fr 1fr 1.5fr 1.5fr 1.7fr}
-.r4{grid-template-columns:3fr 1fr}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--key);border-radius:14px}
 #go{background:var(--ink);color:#16202c}
 #go.off{background:var(--key);color:var(--ink)}
@@ -72,10 +71,7 @@ body[data-sync="1"]{--sync:#ffb33d}body[data-sync="2"]{--sync:#3fd68f}body[data-
     <button id="hold" aria-pressed="false">Hold</button>
     <button id="go">Stop clock</button>
   </div>
-  <div class="row r4">
-    <div class="seg" id="range" role="radiogroup" aria-label="Type of music"><button role="radio" data-v="0">Slow</button><button role="radio" data-v="1">Normal</button><button role="radio" data-v="2">Fast</button></div>
-    <button id="auto">Auto</button>
-  </div>
+  <div class="seg" id="range" role="radiogroup" aria-label="Type of music"><button role="radio" data-v="0">Slow</button><button role="radio" data-v="1">Normal</button><button role="radio" data-v="2">Fast</button></div>
 </section>
 <section class="page" id="set" hidden>
   <div class="top"><h1>Settings</h1><button id="back" style="min-height:44px;padding:0 22px">Done</button></div>
@@ -117,10 +113,9 @@ const Tactus={
     label('#status',m);
     $('#meter i').style.transform='scaleX('+Math.min(1,Math.max(0,(s.level+70)/70))+')';
     $('#meter').classList.toggle('quiet',s.silent);
-    $('#hold').setAttribute('aria-pressed',s.hold);label('#hold',s.hold?'Release':'Hold');
+    $('#hold').setAttribute('aria-pressed',s.hold);
     $('#hold').disabled=!t;$('#one').disabled=!s.running;
     label('#go',s.enabled?'Stop clock':'Start clock');$('#go').classList.toggle('off',s.enabled);
-    $('#auto').disabled=!s.manual&&!s.hold;
     $$('#range button').forEach(x=>x.setAttribute('aria-checked',+x.dataset.v===s.range));
     $$('[data-cmd=scale]').forEach(x=>x.disabled=!t||s.bpm*x.dataset.value<45||s.bpm*x.dataset.value>230);
   },
@@ -153,7 +148,6 @@ for(const [id,cmd] of [['#tap','tap'],['#one','one']])$(id).addEventListener('ke
 $$('[data-cmd]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.cmd,+b.dataset.value||0)));
 $('#hold').onclick=()=>send('hold',S.hold?0:1);
 $('#go').onclick=()=>send('enabled',S.enabled?0:1);
-$('#auto').onclick=()=>send('auto');
 $('#sos').onclick=()=>send('stopOnSilence',C.stopOnSilence?0:1);
 $$('#range button').forEach(b=>b.onclick=()=>send('range',+b.dataset.v));
 $$('#zoom button').forEach(b=>b.onclick=()=>send('zoom',+b.dataset.v));
@@ -179,8 +173,8 @@ let demo=()=>{};
 if(!native){
   const d={bpm:124.3,conf:.9,level:-14,running:true,enabled:true,hold:false,silent:false,manual:false,range:1,sync:+(location.hash.slice(1)||2)};let p=0,last=performance.now(),taps=[];
   const c={devices:[{uid:'a',name:'MacBook microphone',channels:1},{uid:'b',name:'M32R',channels:32}],device:'b',active:'M32R',activeChannels:32,channel:1,midi:[{id:1,name:'IAC Driver Bus 1',on:true}],stopOnSilence:true,threshold:-50,release:2,lead:15,zoom:1,micDenied:false};
-  demo=(k,v)=>{if(k==='hold')d.hold=!!v;else if(k==='enabled')d.enabled=d.running=!!v;else if(k==='scale'){d.bpm*=v;d.manual=true}else if(k==='range'){d.range=v;d.manual=false}
-    else if(k==='auto')d.manual=d.hold=false;else if(k==='one')p=Math.round(p)%4===0?p:p-Math.round(p)%4;
+  demo=(k,v)=>{if(k==='hold'){d.hold=!!v;if(!v)d.manual=false}else if(k==='enabled')d.enabled=d.running=!!v;else if(k==='scale'){d.bpm*=v;d.manual=true}else if(k==='range'){d.range=v;d.manual=false}
+    else if(k==='one')p=Math.round(p)%4===0?p:p-Math.round(p)%4;
     else if(k==='tap'){const n=performance.now();if(n-taps[taps.length-1]>2000)taps=[];taps.push(n);if(taps.length>2){d.bpm=Math.min(230,60000*(taps.length-1)/(n-taps[0]));p=Math.round(p);d.manual=true}}
     else if(k==='midi')c.midi[0].on=!c.midi[0].on;else if(k in c){c[k]=v}Tactus.config(c)};
   Tactus.config(c);setInterval(()=>{const n=performance.now();if(d.running)p+=(n-last)/60000*d.bpm;last=n;p=(p%4+4)%4;const now={...d,beat:Math.floor(p),phase:p%1,level:-14-8*(p%1),sync:!d.enabled?0:d.hold?3:d.sync};Tactus.state(now);

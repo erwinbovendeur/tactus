@@ -47,9 +47,8 @@ The white beat is the 1 (black on a light menu bar).
 | Large tempo area | Takes over tempo and beat from 3 taps onwards |
 | ½× / 2× | Halve or double the tempo |
 | This is the 1 | The nearest beat becomes the 1; the receiver restarts on the next 1 |
-| Hold | Tempo keeps running, even through speech or silence |
+| Hold | On (white): the tempo stays fixed, even through speech or silence. Off: listens freely again and forgets a tapped tempo |
 | Slow / Normal / Fast | Preference around 76, 108 or 170 BPM |
-| Auto | Let go of your own tempo and listen again |
 
 The beat count assumes 4/4 time and the 1 is not detected automatically: tap "This is the 1".
 

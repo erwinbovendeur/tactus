@@ -37,6 +37,7 @@ macOS app that listens to live music and sends MIDI clock in time with it. A hom
 - "In sync" requires confidence > 0.45 and phase error < 0.06 beat; it drops out at 0.35 and 0.12. Speech sometimes reaches 0.4-0.6, so it can briefly turn green.
 - The menu bar item exists alongside the Dock icon, because an auto-hiding Dock hides the tempo. It has a fixed width so neighboring icons do not shift.
 - A tapped tempo expires on silence, so it does not carry over to the next song.
+- In the panel, white means "this applies now"; every other button is an action. There is no Auto button: turning Hold off also drops a tapped, halved or doubled tempo.
 - The 1 is not detected; 4/4 time is assumed.
 - License: MIT with the Commons Clause. Free to use, also at paid gigs, but not to sell. Call it "source available", never "open source".
 
