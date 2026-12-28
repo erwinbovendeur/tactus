@@ -26,7 +26,8 @@ body[data-sync="1"]{--sync:#ffb33d}body[data-sync="2"]{--sync:#3fd68f}body[data-
 #tap{position:relative;overflow:hidden;border-radius:22px;padding:14px 18px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;background:color-mix(in srgb,var(--sync) 20%,var(--bg));transition:background-color .25s}
 #tap::before{content:"";position:absolute;inset:0;background:var(--sync);opacity:var(--glow,0)}
 #tap:active{background:color-mix(in srgb,var(--sync) 38%,var(--bg))}
-#tap>*{position:relative}
+/* The digits are replaced while you tap: let every touch land on the button itself. */
+#tap>*{position:relative;pointer-events:none}
 #bpm{font:600 128px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
 #bpm small{font-size:56px}
 #bpm .none{font-size:34px;letter-spacing:0;line-height:128px;color:var(--dim)}
