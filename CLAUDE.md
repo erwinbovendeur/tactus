@@ -27,6 +27,7 @@ macOS app that listens to live music and sends MIDI clock in time with it. A hom
 - `MenuBarItem.swift`: tempo and beat in the menu bar. Click toggles the panel, right-click opens the menu.
 - `Resources/index.html`: the entire panel. In a browser it plays a demo; `#0` to `#3` after the URL selects the state.
 - `site/`: the website, one static English page without dependencies or tracking. View only, no download. `site/panel.html` is a copy of `Resources/index.html`: never edit it, `build.sh` refreshes it. In an iframe the demo posts its color to the page. Preview with `python3 -m http.server --directory site`; opening the file directly may not load the panel.
+- `.github/workflows/dmg.yml`: builds `Tactus.dmg` with `./build.sh dmg` (universal). A tag such as `v1.0` also creates a GitHub release. Not signed with a Developer ID or notarized yet, so macOS blocks the first launch on other Macs.
 - `swift run -c release beatcheck song.wav [slow|normal|fast]`: test detection on a 16-bit WAV.
 
 ## Decisions

@@ -1,0 +1,31 @@
+name: Build dmg
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then export VERSION="${GITHUB_REF_NAME#v}"; fi
+          ./build.sh dmg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Tactus
+          path: build/Tactus.dmg
+          if-no-files-found: error
+      - name: Create release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/Tactus.dmg --verify-tag --title "Tactus ${GITHUB_REF_NAME#v}" \
+            --notes "Not notarized by Apple yet. If macOS blocks the first launch, open System Settings, Privacy & Security, and choose Open Anyway."

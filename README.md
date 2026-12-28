@@ -17,6 +17,8 @@ This builds the app, puts it in Applications and in the Dock (the Dock restarts 
 
 To distribute with your own certificate: `SIGN_ID="Developer ID Application: ..." ./build.sh`, then notarize.
 
+To make a disk image for Apple silicon and Intel: `./build.sh dmg`. On GitHub, pushing a tag such as `v1.0` builds it and adds it to a release. The app in it is not notarized, so on another Mac the first launch is blocked: open System Settings, Privacy & Security, and choose Open Anyway.
+
 ## Connecting
 
 - **MIDI:** in your lighting or music software, choose the input `Tactus` as MIDI clock. Turn on physical outputs in Settings.
