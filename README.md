@@ -2,6 +2,8 @@
 
 Listens to music and sends MIDI clock in time with it. Lives in the Dock and the menu bar, with large buttons made for a touchscreen. Original code, inspired by Waveclock.
 
+*Tactus* is Latin for "touch". In Renaissance music it was the basic beat, shown by a movement of the hand. Today it still means the beat you naturally tap along to.
+
 ## Installing
 
 Requires macOS 13 or later. Install Apple's build tools once: `xcode-select --install`.
